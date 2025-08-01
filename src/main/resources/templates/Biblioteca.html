@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Biblioteca Casa Abierta</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            padding: 30px 20px;
+            color: white;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="white" opacity="0.1"/><circle cx="75" cy="75" r="1" fill="white" opacity="0.1"/><circle cx="50" cy="10" r="1" fill="white" opacity="0.1"/><circle cx="10" cy="90" r="1" fill="white" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+            pointer-events: none;
+        }
+
+        header h1 {
+            font-size: 2.8em;
+            font-weight: 700;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+            font-weight: 300;
+            position: relative;
+            z-index: 1;
+            margin-bottom: 15px;
+        }
+
+        .logout-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: 500;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+            z-index: 2;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .logout-btn i {
+            margin-right: 8px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        #panel {
+            background: rgba(255, 255, 255, 0.95);
+            margin: 30px auto;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 40px;
+            max-width: 900px;
+        }
+
+        .section-title {
+            font-size: 1.3em;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #2d3748;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            color: #667eea;
+        }
+
+        .button-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        button {
+            padding: 15px 20px;
+            border: none;
+            border-radius: 12px;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: all 0.5s;
+        }
+
+        button:hover::before {
+            left: 100%;
+        }
+
+        .btn-blue {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .btn-green {
+            background: linear-gradient(135deg, #56ccf2 0%, #2f80ed 100%);
+        }
+        .btn-orange {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        .btn-gray {
+            background: linear-gradient(135deg, #4c4c4c 0%, #6c6c6c 100%);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #e2e8f0, transparent);
+            margin: 30px 0;
+        }
+
+        #tablaResultados {
+            margin: 30px auto;
+            max-width: 1100px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: transparent;
+        }
+
+        th, td {
+            padding: 16px 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(226, 232, 240, 0.6);
+        }
+
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 0.85em;
+        }
+
+        tr:hover {
+            background: rgba(102, 126, 234, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        td {
+            font-weight: 400;
+            color: #4a5568;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .btn-action {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            min-width: auto;
+        }
+
+        .btn-action:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .btn-edit {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            color: white;
+        }
+
+        .btn-delete {
+            background: linear-gradient(135deg, #f56565 0%, #e53e3e 100%);
+            color: white;
+        }
+
+        .floating-elements {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .floating-book {
+            position: absolute;
+            font-size: 20px;
+            color: rgba(255, 255, 255, 0.1);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .floating-book:nth-child(1) { top: 10%; left: 10%; animation-delay: 0s; }
+        .floating-book:nth-child(2) { top: 20%; right: 10%; animation-delay: 1s; }
+        .floating-book:nth-child(3) { bottom: 30%; left: 5%; animation-delay: 2s; }
+        .floating-book:nth-child(4) { bottom: 10%; right: 15%; animation-delay: 3s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .stats-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            text-align: center;
+        }
+
+        .section-divider {
+            display: flex;
+            align-items: center;
+            margin: 30px 0;
+        }
+
+        .section-divider::before,
+        .section-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #e2e8f0, transparent);
+        }
+
+        .section-divider span {
+            padding: 0 20px;
+            font-weight: 600;
+            color: #4a5568;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            header h1 { font-size: 2.2em; }
+            #panel { padding: 25px; margin: 20px; }
+            .button-grid { grid-template-columns: 1fr; }
+            th, td { padding: 12px 8px; font-size: 0.9em; }
+            .logout-btn { position: relative; top: auto; right: auto; margin-top: 10px; }
+        }
+    </style>
+</head>
+
+<body>
+<div class="floating-elements">
+    <i class="fas fa-book floating-book"></i>
+    <i class="fas fa-book-open floating-book"></i>
+    <i class="fas fa-bookmark floating-book"></i>
+    <i class="fas fa-feather-alt floating-book"></i>
+</div>
+
+<header>
+    <a href="/logout" class="logout-btn">
+        <i class="fas fa-sign-out-alt"></i>
+        Cerrar Sesión
+    </a>
+    <h1><i class="fas fa-book-reader"></i> Biblioteca Casa Abierta</h1>
+    <p>Sistema de Gestión Bibliotecaria</p>
+</header>
+
+<div class="container">
+    <div id="panel">
+        <div class="section-title">
+            <i class="fas fa-search"></i>
+            Consultas
+        </div>
+        <div class="button-grid">
+            <button class="btn-blue" onclick="listarLibros()">
+                <i class="fas fa-book"></i> Listar Libros
+            </button>
+            <button class="btn-blue" onclick="buscarLibroId()">
+                <i class="fas fa-search"></i> Buscar Libro
+            </button>
+            <button class="btn-blue" onclick="listarAutores()">
+                <i class="fas fa-user"></i> Listar Autores
+            </button>
+            <button class="btn-blue" onclick="buscarAutorId()">
+                <i class="fas fa-search"></i> Buscar Autor
+            </button>
+        </div>
+
+        <div class="section-divider">
+            <span>Gestión de Libros</span>
+        </div>
+
+        <div class="button-grid">
+            <button class="btn-orange" onclick="abrirInsertarLibro()">
+                <i class="fas fa-plus"></i> Insertar Libro
+            </button>
+        </div>
+
+        <div class="section-divider">
+            <span>Gestión de Autores</span>
+        </div>
+
+        <div class="button-grid">
+            <button class="btn-orange" onclick="abrirInsertarAutor()">
+                <i class="fas fa-plus"></i> Insertar Autor
+            </button>
+        </div>
+    </div>
+</div>
+
+<div id="tablaResultados"></div>
+
+<script>
+    function listarLibros() {
+      fetch('/api/libros/get-libros')
+        .then(r => r.json())
+        .then(data => {
+          let tabla = `<table><tr><th>ID</th><th>Título</th><th>Editorial</th><th>Género</th><th>Fecha Edición</th><th>Precio</th><th>Autor</th><th>Configuración</th></tr>`;
+          data.forEach(l => {
+            console.log(l)
+            tabla += `<tr>
+                <td>${l.id}</td>
+                <td>${l.titulo}</td>
+                <td>${l.editorial}</td>
+                <td>${l.genero}</td>
+                <td>${l.fecha_edicion}</td>
+                <td>$${l.precio}</td>
+                <td>${l.autor ? `${l.autor.nombre} ${l.autor.apellido}` : 'Autor desconocido'}</td>
+                <td>
+                    <div class="action-buttons">
+                        <button class="btn-action btn-edit" onclick="editarLibro(${l.id}, '${l.titulo}', '${l.editorial}', '${l.genero}', '${l.fecha_edicion}', ${l.precio}, ${l.autor ? l.autor.id : 0})">
+                            <i class="fas fa-edit"></i> Editar
+                        </button>
+                        <button class="btn-action btn-delete" onclick="eliminarLibro(${l.id}, '${l.titulo}')">
+                            <i class="fas fa-trash"></i> Borrar
+                        </button>
+                    </div>
+                </td>
+            </tr>`;
+          });
+          tabla += `</table>`;
+          document.getElementById('tablaResultados').innerHTML = tabla;
+        });
+    }
+
+    function listarAutores() {
+      fetch('/api/autores/get-list-autores')
+        .then(r => r.json())
+        .then(data => {
+          let tabla = `<table><tr><th>ID</th><th>Nombre</th><th>Apellido</th><th>Teléfono</th><th>Configuración</th></tr>`;
+          data.forEach(a => {
+            tabla += `<tr>
+                <td>${a.id}</td>
+                <td>${a.nombre}</td>
+                <td>${a.apellido}</td>
+                <td>${a.telefono}</td>
+                <td>
+                    <div class="action-buttons">
+                        <button class="btn-action btn-edit" onclick="editarAutor(${a.id}, '${a.nombre}', '${a.apellido}', '${a.telefono}')">
+                            <i class="fas fa-edit"></i> Editar
+                        </button>
+                        <button class="btn-action btn-delete" onclick="eliminarAutor(${a.id}, '${a.nombre} ${a.apellido}')">
+                            <i class="fas fa-trash"></i> Borrar
+                        </button>
+                    </div>
+                </td>
+            </tr>`;
+          });
+          tabla += `</table>`;
+          document.getElementById('tablaResultados').innerHTML = tabla;
+        });
+    }
+
+    // Funciones para editar libros
+    function editarLibro(id, titulo, editorial, genero, fecha, precio, autorId) {
+        Swal.fire({
+            title: 'Actualizar Libro',
+            html: `
+                <input id="titulo" class="swal2-input" placeholder="Título" value="${titulo}" required>
+                <input id="editorial" class="swal2-input" placeholder="Editorial" value="${editorial}" required>
+                <input id="genero" class="swal2-input" placeholder="Género" value="${genero}" required>
+                <input id="fecha" type="date" class="swal2-input" value="${fecha}" required>
+                <input id="precio" type="number" step="0.01" class="swal2-input" placeholder="Precio" value="${precio}" required>
+                <input id="autor" type="number" class="swal2-input" placeholder="ID de autor" value="${autorId}" required>
+            `,
+            confirmButtonText: 'Actualizar',
+            showCancelButton: true,
+            preConfirm: () => {
+                const titulo = document.getElementById('titulo').value.trim();
+                const editorial = document.getElementById('editorial').value.trim();
+                const genero = document.getElementById('genero').value.trim();
+                const fecha = document.getElementById('fecha').value;
+                const precio = document.getElementById('precio').value;
+                const autorId = document.getElementById('autor').value;
+
+                // Validaciones
+                if (!titulo) {
+                    Swal.showValidationMessage('El título es obligatorio');
+                    return false;
+                }
+                if (!editorial) {
+                    Swal.showValidationMessage('La editorial es obligatoria');
+                    return false;
+                }
+                if (!genero) {
+                    Swal.showValidationMessage('El género es obligatorio');
+                    return false;
+                }
+                if (!fecha) {
+                    Swal.showValidationMessage('La fecha de edición es obligatoria');
+                    return false;
+                }
+                if (!precio || precio <= 0) {
+                    Swal.showValidationMessage('El precio debe ser mayor a 0');
+                    return false;
+                }
+                if (!autorId || autorId <= 0) {
+                    Swal.showValidationMessage('Debe seleccionar un autor válido');
+                    return false;
+                }
+
+                const data = {
+                    titulo: titulo,
+                    editorial: editorial,
+                    genero: genero,
+                    fecha_edicion: fecha,
+                    precio: parseFloat(precio),
+                    autor: {
+                        id: parseInt(autorId)
+                    }
+                };
+                return fetch(`/api/libros/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                }).then(r => {
+                    if (!r.ok) throw new Error();
+                    Swal.fire('Éxito', 'Libro actualizado correctamente', 'success');
+                    listarLibros();
+                }).catch(() => Swal.fire('Error', 'No se pudo actualizar el libro', 'error'));
+            }
+        });
+    }
+
+    function eliminarLibro(id, titulo) {
+        Swal.fire({
+            title: '¿Estás seguro?',
+            text: `¿Deseas eliminar el libro "${titulo}"? Esta acción no se puede deshacer.`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Sí, eliminar',
+            cancelButtonText: 'Cancelar'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                fetch(`/api/libros/${id}`, { method: 'DELETE' })
+                    .then(r => {
+                        if (!r.ok) throw new Error();
+                        Swal.fire('Eliminado', 'El libro ha sido eliminado correctamente', 'success');
+                        listarLibros();
+                    }).catch(() => Swal.fire('Error', 'No se pudo eliminar el libro', 'error'));
+            }
+        });
+    }
+
+    // Funciones para editar autores
+    function editarAutor(id, nombre, apellido, telefono) {
+        Swal.fire({
+            title: 'Actualizar Autor',
+            html: `
+                <input id="nombre" class="swal2-input" placeholder="Nombre" value="${nombre}" required>
+                <input id="apellido" class="swal2-input" placeholder="Apellido" value="${apellido}" required>
+                <input id="telefono" class="swal2-input" placeholder="Teléfono" value="${telefono}" required>
+            `,
+            confirmButtonText: 'Actualizar',
+            showCancelButton: true,
+            preConfirm: () => {
+                const nombre = document.getElementById('nombre').value.trim();
+                const apellido = document.getElementById('apellido').value.trim();
+                const telefono = document.getElementById('telefono').value.trim();
+
+                // Validaciones
+                if (!nombre) {
+                    Swal.showValidationMessage('El nombre es obligatorio');
+                    return false;
+                }
+                if (!apellido) {
+                    Swal.showValidationMessage('El apellido es obligatorio');
+                    return false;
+                }
+                if (!telefono) {
+                    Swal.showValidationMessage('El teléfono es obligatorio');
+                    return false;
+                }
+                // Validación básica de teléfono (solo números y algunos caracteres especiales)
+                const telefonoRegex = /^[0-9\-\(\)\+\s]+$/;
+                if (!telefonoRegex.test(telefono)) {
+                    Swal.showValidationMessage('El teléfono debe contener solo números y caracteres válidos');
+                    return false;
+                }
+
+                const data = {
+                    nombre: nombre,
+                    apellido: apellido,
+                    telefono: telefono
+                };
+                return fetch(`/api/autores/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                }).then(r => {
+                    if (!r.ok) throw new Error();
+                    Swal.fire('Éxito', 'Autor actualizado correctamente', 'success');
+                    listarAutores();
+                }).catch(() => Swal.fire('Error', 'No se pudo actualizar el autor', 'error'));
+            }
+        });
+    }
+
+    function eliminarAutor(id, nombreCompleto) {
+        Swal.fire({
+            title: '¿Estás seguro?',
+            text: `¿Deseas eliminar al autor "${nombreCompleto}"? Esta acción no se puede deshacer.`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Sí, eliminar',
+            cancelButtonText: 'Cancelar'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                fetch(`/api/autores/${id}`, { method: 'DELETE' })
+                    .then(r => {
+                        if (!r.ok) throw new Error();
+                        Swal.fire('Eliminado', 'El autor ha sido eliminado correctamente', 'success');
+                        listarAutores();
+                    }).catch(() => Swal.fire('Error', 'No se pudo eliminar el autor', 'error'));
+            }
+        });
+    }
+
+    function buscarLibroId() {
+      const id = prompt("Ingrese ID del libro:");
+      if (id) {
+        fetch(`/api/libros/get-libro?id=${id}`)
+          .then(r => {
+            if (!r.ok) throw new Error();
+            return r.json();
+          })
+          .then(libro => {
+            let tabla = `<table><tr><th>ID</th><th>Título</th><th>Editorial</th><th>Género</th><th>Fecha Edición</th><th>Precio</th></tr>
+                         <tr><td>${libro.id}</td><td>${libro.titulo}</td><td>${libro.editorial}</td><td>${libro.genero}</td><td>${libro.fechaedicion}</td><td>$${libro.precio}</td></tr></table>`;
+            document.getElementById('tablaResultados').innerHTML = tabla;
+          })
+          .catch(() => Swal.fire('Error', 'Libro no encontrado', 'error'));
+      }
+    }
+
+    function buscarAutorId() {
+      const id = prompt("Ingrese ID del autor:");
+      if (id) {
+        fetch(`/api/autores/get-autor?id=${id}`)
+          .then(r => {
+            if (!r.ok) throw new Error();
+            return r.json();
+          })
+          .then(autor => {
+            let tabla = `<table><tr><th>ID</th><th>Nombre</th><th>Apellido</th><th>Teléfono</th></tr>
+                         <tr><td>${autor.id}</td><td>${autor.nombre}</td><td>${autor.apellido}</td><td>${autor.telefono}</td></tr></table>`;
+            document.getElementById('tablaResultados').innerHTML = tabla;
+          })
+          .catch(() => Swal.fire('Error', 'Autor no encontrado', 'error'));
+      }
+    }
+
+    function abrirInsertarLibro() {
+      Swal.fire({
+        title: 'Insertar Libro',
+        html: `
+          <input id="titulo" class="swal2-input" placeholder="Título">
+          <input id="editorial" class="swal2-input" placeholder="Editorial">
+          <input id="genero" class="swal2-input" placeholder="Género">
+          <input id="fecha" type="date" class="swal2-input">
+          <input id="precio" type="number" step="0.01" class="swal2-input" placeholder="Precio">
+          <input id="autor" type="number" class="swal2-input" placeholder="ID de autor" required>
+        `,
+        confirmButtonText: 'Insertar',
+        showCancelButton: true,
+        preConfirm: () => {
+                autorId = document.getElementById('autor').value,
+                titulo = document.getElementById('titulo').value,
+                editorial = document.getElementById('editorial').value,
+                genero = document.getElementById('genero').value,
+                fecha_edicion = document.getElementById('fecha').value,
+                precio = parseFloat(document.getElementById('precio').value)
+
+                if (!titulo) {
+                    Swal.showValidationMessage('El título es obligatorio');
+                    return false;
+                }
+                if (!editorial) {
+                    Swal.showValidationMessage('La editorial es obligatoria');
+                    return false;
+                }
+                if (!genero) {
+                    Swal.showValidationMessage('El género es obligatorio');
+                    return false;
+                }
+                if (!fecha) {
+                    Swal.showValidationMessage('La fecha de edición es obligatoria');
+                    return false;
+                }
+                if (!precio || precio <= 0) {
+                    Swal.showValidationMessage('El precio debe ser mayor a 0');
+                    return false;
+                }
+                if (!autorId || autorId <= 0) {
+                    Swal.showValidationMessage('Debe seleccionar un autor válido');
+                    return false;
+                }
+          const data = {
+            titulo: document.getElementById('titulo').value,
+            editorial: document.getElementById('editorial').value,
+            genero: document.getElementById('genero').value,
+            fecha_edicion: document.getElementById('fecha').value,
+            precio: parseFloat(document.getElementById('precio').value),
+            autor: {
+                id: document.getElementById('autor').value
+            }
+          };
+          return fetch('/api/libros', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+          }).then(r => {
+            if (!r.ok) throw new Error();
+            Swal.fire('Éxito', 'Libro insertado correctamente', 'success');
+            listarLibros();
+          }).catch(() => Swal.fire('Error', 'No se pudo insertar el libro', 'error'));
+        }
+      });
+    }
+
+    function abrirInsertarAutor() {
+        Swal.fire({
+            title: 'Insertar Autor',
+            html: `
+                <input id="nombre" class="swal2-input" placeholder="Nombre">
+                <input id="apellido" class="swal2-input" placeholder="Apellido">
+                <input id="telefono" class="swal2-input" placeholder="Teléfono">
+            `,
+            confirmButtonText: 'Insertar',
+            showCancelButton: true,
+            preConfirm: () => {
+                const data = {
+                    nombre: document.getElementById('nombre').value,
+                    apellido: document.getElementById('apellido').value,
+                    telefono: document.getElementById('telefono').value
+                };
+                return fetch('/api/autores', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                }).then(r => {
+                    if (!r.ok) throw new Error();
+                    Swal.fire('Éxito', 'Autor insertado correctamente', 'success');
+                    listarAutores();
+                }).catch(() => Swal.fire('Error', 'No se pudo insertar el autor', 'error'));
+            }
+        });
+    }
+</script>
+
+</body>
+</html>
